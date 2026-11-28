@@ -1,0 +1,881 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>DF - Decent Fast Food | Khanqah Dogran</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" />
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Poppins:wght@300;400;600;700;800&display=swap');
+
+    body {
+      font-family: 'Poppins', sans-serif;
+      background-color: #0F0F12;
+      color: #ffffff;
+      scroll-behavior: smooth;
+    }
+
+    .font-display {
+      font-family: 'Bebas Neue', sans-serif;
+      letter-spacing: 1px;
+    }
+
+    /* Menu Card Hover Animations */
+    .food-card {
+      transition: all 0.35s cubic-bezier(0.25, 0.8, 0.25, 1);
+      border: 1px solid rgba(250, 204, 21, 0.15);
+    }
+    .food-card:hover {
+      transform: translateY(-8px) scale(1.02);
+      border-color: #FACC15;
+      box-shadow: 0 15px 35px rgba(217, 30, 24, 0.35);
+    }
+    .food-card img {
+      transition: transform 0.5s ease;
+    }
+    .food-card:hover img {
+      transform: scale(1.12);
+    }
+
+    /* Cinematic Ken Burns Motion for Kitchen Showcase */
+    @keyframes kenBurns {
+      0% { transform: scale(1) translate(0, 0); }
+      50% { transform: scale(1.12) translate(-1%, -1%); }
+      100% { transform: scale(1) translate(0, 0); }
+    }
+    .animate-kitchen {
+      animation: kenBurns 12s ease-in-out infinite;
+    }
+
+    /* Page Transitions */
+    .page-section {
+      display: none;
+      animation: fadeIn 0.4s ease-in-out;
+    }
+    .page-section.active {
+      display: block;
+    }
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(10px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    ::-webkit-scrollbar { width: 8px; }
+    ::-webkit-scrollbar-track { background: #18181b; }
+    ::-webkit-scrollbar-thumb { background: #D91E18; border-radius: 4px; }
+    ::-webkit-scrollbar-thumb:hover { background: #FACC15; }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col">
+
+  <!-- Top Info Bar -->
+  <div class="bg-red-700 text-white text-xs py-2 px-4 flex flex-wrap justify-between items-center gap-2">
+    <div class="flex items-center gap-4">
+      <span><i class="fas fa-clock text-yellow-300 mr-1"></i> 11:00 AM - 12:00 AM</span>
+      <span class="hidden sm:inline"><i class="fas fa-map-marker-alt text-yellow-300 mr-1"></i> Lahore Road, Near Fossil Fuel Pump, Khanqah Dogran</span>
+    </div>
+    <div class="flex items-center gap-4 font-semibold">
+      <a href="tel:03159600777" class="hover:text-yellow-300"><i class="fas fa-phone mr-1"></i> 0315-9600777</a>
+      <a href="tel:03286850000" class="hover:text-yellow-300 hidden md:inline"><i class="fas fa-phone mr-1"></i> 0328-6850000</a>
+    </div>
+  </div>
+
+  <!-- Navbar -->
+  <header class="sticky top-0 z-50 bg-zinc-950/95 backdrop-blur-md border-b border-yellow-500/30 shadow-lg">
+    <div class="max-w-7xl mx-auto px-4 py-3 flex justify-between items-center">
+      <!-- Logo -->
+      <div onclick="showPage('home')" class="flex items-center gap-3 cursor-pointer group">
+        <div class="w-12 h-12 rounded-full bg-gradient-to-br from-red-600 to-yellow-500 flex items-center justify-center border-2 border-yellow-300 shadow-md group-hover:rotate-12 transition">
+          <span class="font-display text-2xl font-bold text-white">DF</span>
+        </div>
+        <div>
+          <h1 class="font-display text-2xl leading-none text-yellow-400">DECENT <span class="text-red-500">FAST FOOD</span></h1>
+          <p class="text-[10px] tracking-widest text-gray-300 uppercase">Eat • Drink • Love</p>
+        </div>
+      </div>
+
+      <!-- Desktop Menu -->
+      <nav class="hidden lg:flex items-center gap-4 text-sm font-semibold">
+        <button onclick="showPage('home')" class="nav-btn hover:text-yellow-400 transition">Home</button>
+        <button onclick="showPage('deals')" class="nav-btn text-yellow-400 hover:text-red-400 transition"><i class="fas fa-fire text-red-500 mr-1"></i>Deals</button>
+        <button onclick="showPage('pizza')" class="nav-btn hover:text-yellow-400 transition">Pizza</button>
+        <button onclick="showPage('burgers')" class="nav-btn hover:text-yellow-400 transition">Zinger & Burgers</button>
+        <button onclick="showPage('shawarma')" class="nav-btn hover:text-yellow-400 transition">Shawarma & Rolls</button>
+        <button onclick="showPage('delicious')" class="nav-btn hover:text-yellow-400 transition">Delicious</button>
+        <button onclick="showPage('about')" class="nav-btn hover:text-yellow-400 transition">About Us</button>
+        <button onclick="showPage('feedback')" class="nav-btn hover:text-yellow-400 transition">Feedback</button>
+        <button onclick="showPage('contact')" class="nav-btn hover:text-yellow-400 transition">Map & Pay</button>
+      </nav>
+
+      <!-- Cart & Mobile Menu Toggle -->
+      <div class="flex items-center gap-3">
+        <button onclick="toggleCart()" class="relative bg-red-600 hover:bg-red-700 text-white px-4 py-2 rounded-full font-semibold text-sm flex items-center gap-2 transition shadow-md">
+          <i class="fas fa-shopping-bag text-yellow-300"></i>
+          <span class="hidden sm:inline">Cart</span>
+          <span id="cart-count" class="bg-yellow-400 text-black text-xs font-bold px-2 py-0.5 rounded-full">0</span>
+        </button>
+        <button onclick="toggleMobileMenu()" class="lg:hidden text-yellow-400 text-2xl">
+          <i class="fas fa-bars"></i>
+        </button>
+      </div>
+    </div>
+
+    <!-- Mobile Menu -->
+    <div id="mobile-menu" class="hidden lg:hidden bg-zinc-900 border-t border-zinc-800 px-4 py-4 space-y-2">
+      <button onclick="showPage('home'); toggleMobileMenu()" class="block w-full text-left py-2 px-3 rounded hover:bg-red-600">Home</button>
+      <button onclick="showPage('deals'); toggleMobileMenu()" class="block w-full text-left py-2 px-3 rounded bg-red-600/20 text-yellow-400 font-bold">🔥 Deals & Birthday Deal</button>
+      <button onclick="showPage('pizza'); toggleMobileMenu()" class="block w-full text-left py-2 px-3 rounded hover:bg-red-600">Pizza</button>
+      <button onclick="showPage('burgers'); toggleMobileMenu()" class="block w-full text-left py-2 px-3 rounded hover:bg-red-600">Zinger & Burgers</button>
+      <button onclick="showPage('shawarma'); toggleMobileMenu()" class="block w-full text-left py-2 px-3 rounded hover:bg-red-600">Shawarma & Rolls</button>
+      <button onclick="showPage('delicious'); toggleMobileMenu()" class="block w-full text-left py-2 px-3 rounded hover:bg-red-600">Delicious Specials</button>
+      <button onclick="showPage('about'); toggleMobileMenu()" class="block w-full text-left py-2 px-3 rounded hover:bg-red-600">About Us</button>
+      <button onclick="showPage('feedback'); toggleMobileMenu()" class="block w-full text-left py-2 px-3 rounded hover:bg-red-600">Feedback</button>
+      <button onclick="showPage('contact'); toggleMobileMenu()" class="block w-full text-left py-2 px-3 rounded hover:bg-red-600">Map, Contact & JazzCash</button>
+    </div>
+  </header>
+
+  <!-- MAIN CONTENT -->
+  <main class="flex-grow">
+
+    <!-- ==================== 1. HOME PAGE ==================== -->
+    <section id="page-home" class="page-section active">
+      <div class="relative h-[82vh] flex items-center justify-center overflow-hidden bg-zinc-950">
+        <img src="https://images.unsplash.com/photo-1513104890138-7c749659a591?w=1600" alt="Delicious Pizza" class="absolute inset-0 w-full h-full object-cover opacity-50 animate-kitchen">
+        <div class="absolute inset-0 bg-gradient-to-t from-zinc-950 via-black/65 to-red-950/50"></div>
+
+        <div class="relative z-10 text-center px-4 max-w-4xl">
+          <span class="inline-block bg-yellow-400 text-black font-bold text-xs px-4 py-1.5 rounded-full uppercase tracking-widest mb-4 animate-bounce">
+            🔥 Khanqah Dogran's #1 Taste
+          </span>
+          <h2 class="font-display text-6xl md:text-8xl text-white drop-shadow-lg leading-none">
+            GRAB YOUR <span class="text-yellow-400">MEAL</span><br>
+            <span class="text-red-500">EAT WELL</span> FEEL WELL
+          </h2>
+          <p class="text-gray-200 mt-4 text-base md:text-lg max-w-2xl mx-auto">
+            Lahore Road, Near Fossil Fuel Pump, Khanqah Dogran — Fresh Stuffer Pizzas, Crispy Zingers, Birthday Deals & Online JazzCash Pay!
+          </p>
+          <div class="mt-8 flex flex-wrap justify-center gap-4">
+            <button onclick="showPage('deals')" class="bg-red-600 hover:bg-red-700 text-white px-8 py-3.5 rounded-full font-bold text-lg shadow-xl hover:scale-105 transition">
+              <i class="fas fa-fire text-yellow-300 mr-2"></i> View Hot Deals
+            </button>
+            <button onclick="showPage('pizza')" class="bg-yellow-400 hover:bg-yellow-500 text-black px-8 py-3.5 rounded-full font-bold text-lg shadow-xl hover:scale-105 transition">
+              <i class="fas fa-pizza-slice text-red-600 mr-2"></i> Explore Pizzas
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Quick Category Shortcuts -->
+      <div class="max-w-7xl mx-auto px-4 py-14">
+        <h3 class="font-display text-4xl text-center mb-10 text-yellow-400">EXPLORE OUR <span class="text-red-500">CATEGORIES</span></h3>
+        <div class="grid grid-cols-2 md:grid-cols-5 gap-5">
+          <div onclick="showPage('deals')" class="food-card bg-gradient-to-b from-red-900/40 to-zinc-900 rounded-2xl overflow-hidden cursor-pointer text-center p-4">
+            <div class="h-36 overflow-hidden rounded-xl mb-3">
+              <img src="https://images.unsplash.com/photo-1513104890138-7c749659a591?w=600" alt="Deals" class="w-full h-full object-cover">
+            </div>
+            <h4 class="font-display text-2xl text-yellow-400">🔥 HOT DEALS</h4>
+            <p class="text-xs text-gray-300">Birthday & Combos</p>
+          </div>
+          <div onclick="showPage('pizza')" class="food-card bg-zinc-900 rounded-2xl overflow-hidden cursor-pointer text-center p-4">
+            <div class="h-36 overflow-hidden rounded-xl mb-3">
+              <img src="https://images.unsplash.com/photo-1565299624946-b28f40a0ae38?w=600" alt="Pizza" class="w-full h-full object-cover">
+            </div>
+            <h4 class="font-display text-2xl text-yellow-400">PIZZAS</h4>
+            <p class="text-xs text-gray-400">Starting Rs. 750/-</p>
+          </div>
+          <div onclick="showPage('burgers')" class="food-card bg-zinc-900 rounded-2xl overflow-hidden cursor-pointer text-center p-4">
+            <div class="h-36 overflow-hidden rounded-xl mb-3">
+              <img src="https://images.unsplash.com/photo-1568901346375-23c9450c58cd?w=600" alt="Zinger Burger" class="w-full h-full object-cover">
+            </div>
+            <h4 class="font-display text-2xl text-yellow-400">ZINGER & BURGERS</h4>
+            <p class="text-xs text-gray-400">Starting Rs. 350/-</p>
+          </div>
+          <div onclick="showPage('shawarma')" class="food-card bg-zinc-900 rounded-2xl overflow-hidden cursor-pointer text-center p-4">
+            <div class="h-36 overflow-hidden rounded-xl mb-3">
+              <img src="https://images.unsplash.com/photo-1529006557810-274b9b2fc783?w=600" alt="Shawarma" class="w-full h-full object-cover">
+            </div>
+            <h4 class="font-display text-2xl text-yellow-400">SHAWARMA & ROLLS</h4>
+            <p class="text-xs text-gray-400">Starting Rs. 280/-</p>
+          </div>
+          <div onclick="showPage('delicious')" class="food-card bg-zinc-900 rounded-2xl overflow-hidden cursor-pointer text-center p-4 col-span-2 md:col-span-1">
+            <div class="h-36 overflow-hidden rounded-xl mb-3">
+              <img src="https://images.unsplash.com/photo-1621996346565-e3dbc646d9a9?w=600" alt="Pasta" class="w-full h-full object-cover">
+            </div>
+            <h4 class="font-display text-2xl text-yellow-400">DELICIOUS</h4>
+            <p class="text-xs text-gray-400">Pasta, Wings & Fries</p>
+          </div>
+        </div>
+      </div>
+
+      <!-- Live From Our Kitchen -->
+      <div class="bg-zinc-900/70 border-y border-yellow-500/20 py-16">
+        <div class="max-w-7xl mx-auto px-4">
+          <div class="text-center mb-10">
+            <span class="inline-flex items-center gap-2 bg-red-600/20 border border-red-500 text-red-400 font-bold uppercase text-xs px-3 py-1 rounded-full">
+              <span class="w-2 h-2 rounded-full bg-red-500 animate-ping"></span> Live From Our Kitchen
+            </span>
+            <h3 class="font-display text-4xl md:text-5xl text-white mt-3">FRESH DOUGH & <span class="text-yellow-400">MELTING CHEESE</span></h3>
+          </div>
+
+          <div class="grid md:grid-cols-3 gap-6">
+            <div class="rounded-2xl overflow-hidden border border-yellow-500/30 bg-zinc-950 group shadow-xl">
+              <div class="relative h-64 overflow-hidden">
+                <img src="https://images.unsplash.com/photo-1574071318508-1cdbab80d002?w=800" alt="Melting Cheese Pizza" class="w-full h-full object-cover animate-kitchen">
+                <video autoplay muted loop playsinline oncanplay="this.classList.remove('opacity-0')" class="opacity-0 transition-opacity duration-500 absolute inset-0 w-full h-full object-cover">
+                  <source src="cheese.mp4" type="video/mp4">
+                </video>
+                <div class="absolute inset-0 bg-gradient-to-t from-black/80 via-transparent to-transparent"></div>
+                <span class="absolute top-3 left-3 bg-red-600 text-white text-[10px] font-bold px-2.5 py-1 rounded-full uppercase">🧀 Extra Mozzarella</span>
+              </div>
+              <div class="p-5">
+                <h4 class="font-bold text-lg text-yellow-400">100% Pure Mozzarella & Cheddar</h4>
+                <p class="text-xs text-gray-300 mt-1">Har pizza fresh hand-tossed dough aur thick cheese pull ke sath tayyar hota hai.</p>
+              </div>
+            </div>
+
+            <div class="rounded-2xl overflow-hidden border border-yellow-500/30 bg-zinc-950 group shadow-xl">
+              <div class="relative h-64 overflow-hidden">
+                <img src="https://images.unsplash.com/photo-1595854341625-f33ee10dbf94?w=800" alt="Oven Fresh Pizza" class="w-full h-full object-cover animate-kitchen">
+                <video autoplay muted loop playsinline oncanplay="this.classList.remove('opacity-0')" class="opacity-0 transition-opacity duration-500 absolute inset-0 w-full h-full object-cover">
+                  <source src="pizza.mp4" type="video/mp4">
+                </video>
+                <div class="absolute inset-0 bg-gradient-to-t from-black/80 via-transparent to-transparent"></div>
+                <span class="absolute top-3 left-3 bg-yellow-400 text-black text-[10px] font-bold px-2.5 py-1 rounded-full uppercase">🔥 Oven Baked</span>
+              </div>
+              <div class="p-5">
+                <h4 class="font-bold text-lg text-yellow-400">Oven-Fresh Crown & Stuffer Crust</h4>
+                <p class="text-xs text-gray-300 mt-1">Garam aur golden crust jo har bite mein lajawab zaika de.</p>
+              </div>
+            </div>
+
+            <div class="rounded-2xl overflow-hidden border border-yellow-500/30 bg-zinc-950 group shadow-xl">
+              <div class="relative h-64 overflow-hidden">
+                <img src="https://images.unsplash.com/photo-1586190848861-99aa4a171e90?w=800" alt="Molten Cheese Burger" class="w-full h-full object-cover animate-kitchen">
+                <video autoplay muted loop playsinline oncanplay="this.classList.remove('opacity-0')" class="opacity-0 transition-opacity duration-500 absolute inset-0 w-full h-full object-cover">
+                  <source src="burger.mp4" type="video/mp4">
+                </video>
+                <div class="absolute inset-0 bg-gradient-to-t from-black/80 via-transparent to-transparent"></div>
+                <span class="absolute top-3 left-3 bg-red-600 text-white text-[10px] font-bold px-2.5 py-1 rounded-full uppercase">🍔 Sizzling Grill</span>
+              </div>
+              <div class="p-5">
+                <h4 class="font-bold text-lg text-yellow-400">Sizzling Molten Lava Burgers</h4>
+                <p class="text-xs text-gray-300 mt-1">Crispy zinger fillets aur pighalti hui cheese sauce ke sath.</p>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== DEALS PAGE ==================== -->
+    <section id="page-deals" class="page-section max-w-7xl mx-auto px-4 py-12">
+      <div class="text-center mb-10">
+        <span class="bg-red-600 text-white text-xs font-bold px-3 py-1 rounded-full uppercase">Super Saver Offers</span>
+        <h2 class="font-display text-5xl text-yellow-400 mt-2">DF SPECIAL <span class="text-white">DEALS & COMBOS</span></h2>
+        <p class="text-gray-400 text-sm">Family gatherings, Birthday parties aur doston ke liye zabardast deals!</p>
+      </div>
+
+      <!-- Featured Birthday Deal Banner -->
+      <div class="bg-gradient-to-r from-red-800 via-red-700 to-yellow-600 rounded-3xl p-6 md:p-8 mb-12 border-2 border-yellow-400 shadow-2xl flex flex-col md:flex-row items-center justify-between gap-6">
+        <div class="space-y-2 text-center md:text-left">
+          <span class="bg-black text-yellow-400 text-xs font-bold px-3 py-1 rounded-full uppercase">🎉 Mega Party Package</span>
+          <h3 class="font-display text-4xl md:text-5xl text-white">BIRTHDAY DEAL — <span class="text-yellow-300">RS. 11,000/-</span></h3>
+          <p class="text-sm md:text-base text-yellow-100 font-medium">
+            3 XL Pizza • 12 Crispy Wings • 2 Large Crunchy Pasta • 1 Family Fries • 2 (1.5 Litre) Cold Drinks
+          </p>
+        </div>
+        <button onclick="quickAddDeal('Birthday Deal (Mega Party)', 'Full Deal', 11000)" class="bg-black hover:bg-zinc-900 text-yellow-400 font-bold px-8 py-4 rounded-2xl text-lg shadow-xl shrink-0 transition hover:scale-105 border border-yellow-400">
+          <i class="fas fa-cart-plus mr-2"></i> Order Birthday Deal
+        </button>
+      </div>
+
+      <div id="deals-container" class="space-y-12"></div>
+    </section>
+
+    <!-- ==================== 2. PIZZA PAGE ==================== -->
+    <section id="page-pizza" class="page-section max-w-7xl mx-auto px-4 py-12">
+      <div class="text-center mb-12">
+        <span class="bg-red-600 text-white text-xs font-bold px-3 py-1 rounded-full uppercase">Fresh Oven Baked</span>
+        <h2 class="font-display text-5xl text-yellow-400 mt-2">DECENT <span class="text-white">PIZZA MENU</span></h2>
+        <p class="text-gray-400 text-sm">Size select karein (S / M / L / XL) aur Cart mein add karein. (Extra Chicken/Cheese Topping: Rs. 100)</p>
+      </div>
+      <div id="pizza-container" class="space-y-12"></div>
+    </section>
+
+    <!-- ==================== 3. ZINGER & BURGERS PAGE ==================== -->
+    <section id="page-burgers" class="page-section max-w-7xl mx-auto px-4 py-12">
+      <div class="text-center mb-12">
+        <span class="bg-yellow-400 text-black text-xs font-bold px-3 py-1 rounded-full uppercase">Crispy & Juicy</span>
+        <h2 class="font-display text-5xl text-yellow-400 mt-2">ZINGER & <span class="text-red-500">SPECIAL BURGERS</span></h2>
+        <p class="text-gray-400 text-sm">Classic Burgers se lekar Molten Lava aur Zinger Stacker tak!</p>
+      </div>
+      <div id="burgers-container" class="space-y-12"></div>
+    </section>
+
+    <!-- ==================== 4. SHAWARMA & ROLLS PAGE ==================== -->
+    <section id="page-shawarma" class="page-section max-w-7xl mx-auto px-4 py-12">
+      <div class="text-center mb-12">
+        <span class="bg-red-600 text-white text-xs font-bold px-3 py-1 rounded-full uppercase">Desi & Arabic Fusion</span>
+        <h2 class="font-display text-5xl text-yellow-400 mt-2">SHAWARMA, ROLLS & <span class="text-white">WRAPS</span></h2>
+        <p class="text-gray-400 text-sm">Soft pita bread, crispy paratha rolls, sandwiches aur Arabic wraps.</p>
+      </div>
+      <div id="shawarma-container" class="space-y-12"></div>
+    </section>
+
+    <!-- ==================== 5. DELICIOUS SPECIALS PAGE ==================== -->
+    <section id="page-delicious" class="page-section max-w-7xl mx-auto px-4 py-12">
+      <div class="text-center mb-12">
+        <span class="bg-yellow-400 text-black text-xs font-bold px-3 py-1 rounded-full uppercase">Sides & Pasta</span>
+        <h2 class="font-display text-5xl text-yellow-400 mt-2">DELICIOUS <span class="text-red-500">PASTA, WINGS & FRIES</span></h2>
+        <p class="text-gray-400 text-sm">Crunchy Pasta, Fried Chicken, Crispy Wings, Loaded Fries & Ice Cream!</p>
+      </div>
+      <div id="delicious-container" class="space-y-12"></div>
+    </section>
+
+    <!-- ==================== 6. ABOUT US PAGE ==================== -->
+    <section id="page-about" class="page-section max-w-6xl mx-auto px-4 py-12">
+      <div class="grid md:grid-cols-2 gap-10 items-center bg-zinc-900 p-8 rounded-3xl border border-yellow-500/20">
+        <div>
+          <span class="text-red-500 font-bold uppercase text-sm">Who We Are</span>
+          <h2 class="font-display text-5xl text-yellow-400 mt-1 mb-4">ABOUT <span class="text-white">DF FAST FOOD</span></h2>
+          <p class="text-gray-300 leading-relaxed mb-4">
+            <strong>DF (Decent Fast Food)</strong> — <em>Lahore Road, Near Fossil Fuel Pump, Khanqah Dogran</em> ka sab se behtareen fast food point hai jahan hum aapko <strong>"Eat Well, Feel Well"</strong> ke waday ke sath taaza aur lajawab khana dete hain.
+          </p>
+          <p class="text-gray-300 leading-relaxed mb-6">
+            Family ke sath <strong>Dine-In</strong> karein, <strong>Takeaway</strong> lein ya hamari fast <strong>Home Delivery</strong> mangwayein — quality aur taste hamesha #1.
+          </p>
+          <div class="grid grid-cols-3 gap-4 text-center">
+            <div class="bg-black/60 p-4 rounded-xl border border-red-600/40">
+              <i class="fas fa-utensils text-yellow-400 text-2xl mb-2"></i>
+              <h4 class="font-bold text-sm">Dine-In</h4>
+            </div>
+            <div class="bg-black/60 p-4 rounded-xl border border-red-600/40">
+              <i class="fas fa-shopping-bag text-yellow-400 text-2xl mb-2"></i>
+              <h4 class="font-bold text-sm">Takeaway</h4>
+            </div>
+            <div class="bg-black/60 p-4 rounded-xl border border-red-600/40">
+              <i class="fas fa-motorcycle text-yellow-400 text-2xl mb-2"></i>
+              <h4 class="font-bold text-sm">Fast Delivery</h4>
+            </div>
+          </div>
+        </div>
+        <div class="rounded-2xl overflow-hidden border-2 border-yellow-400 shadow-2xl">
+          <img src="https://images.unsplash.com/photo-1555396273-367ea4eb4db5?w=800" alt="Restaurant Interior" class="w-full h-96 object-cover">
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== 7. FEEDBACK PAGE ==================== -->
+    <section id="page-feedback" class="page-section max-w-5xl mx-auto px-4 py-12">
+      <div class="text-center mb-10">
+        <h2 class="font-display text-5xl text-yellow-400">CUSTOMER <span class="text-red-500">FEEDBACK</span></h2>
+        <p class="text-gray-400 text-sm">Aap ki raye hamare liye qeemti hai! Apna experience share karein.</p>
+      </div>
+
+      <div class="grid md:grid-cols-2 gap-8">
+        <form onsubmit="submitFeedback(event)" class="bg-zinc-900 p-6 rounded-2xl border border-yellow-500/20 space-y-4">
+          <h3 class="font-bold text-xl text-yellow-400">Leave a Review</h3>
+          <input id="fb-name" type="text" required placeholder="Aap ka Naam" class="w-full bg-black border border-zinc-700 rounded-lg px-4 py-2.5 text-white focus:border-yellow-400 outline-none">
+          <select id="fb-rating" class="w-full bg-black border border-zinc-700 rounded-lg px-4 py-2.5 text-yellow-400 focus:border-yellow-400 outline-none">
+            <option value="5">⭐⭐⭐⭐⭐ (5/5 - Zabardast)</option>
+            <option value="4">⭐⭐⭐⭐ (4/5 - Bohot Acha)</option>
+            <option value="3">⭐⭐⭐ (3/5 - Theek Hai)</option>
+          </select>
+          <textarea id="fb-msg" rows="4" required placeholder="Apna feedback likhein (Pizza, Burger, Delivery)..." class="w-full bg-black border border-zinc-700 rounded-lg px-4 py-2.5 text-white focus:border-yellow-400 outline-none"></textarea>
+          <button type="submit" class="w-full bg-red-600 hover:bg-red-700 text-white font-bold py-3 rounded-lg transition">
+            Submit Feedback <i class="fas fa-paper-plane ml-2"></i>
+          </button>
+        </form>
+
+        <div id="feedback-list" class="space-y-4">
+          <div class="bg-zinc-900 p-5 rounded-2xl border border-zinc-800">
+            <div class="flex justify-between items-center mb-2">
+              <h4 class="font-bold text-yellow-400">Ali Hamza</h4>
+              <span class="text-xs text-yellow-400">⭐⭐⭐⭐⭐</span>
+            </div>
+            <p class="text-sm text-gray-300">"Malai Boti Kabab Stuffer Pizza aur Zinger Stacker ka taste lajawab hai! Khanqah Dogran mein best quality."</p>
+          </div>
+          <div class="bg-zinc-900 p-5 rounded-2xl border border-zinc-800">
+            <div class="flex justify-between items-center mb-2">
+              <h4 class="font-bold text-yellow-400">Sana Tariq</h4>
+              <span class="text-xs text-yellow-400">⭐⭐⭐⭐⭐</span>
+            </div>
+            <p class="text-sm text-gray-300">"Delivery time par mili aur Crunchy Pasta bohat creamy aur garam tha. Highly recommended!"</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== 8. CONTACT, EXACT MAP PIN & JAZZCASH PAGE ==================== -->
+    <section id="page-contact" class="page-section max-w-6xl mx-auto px-4 py-12 space-y-8">
+      <div class="text-center">
+        <h2 class="font-display text-5xl text-yellow-400">LOCATION, CONTACT & <span class="text-red-500">JAZZCASH PAY</span></h2>
+        <p class="text-gray-400 text-sm">Decent Foods • Lahore Road, Near Fossil Fuel Pump, Khanqah Dogran</p>
+      </div>
+
+      <div class="grid md:grid-cols-2 gap-8">
+        <!-- Contact Details -->
+        <div class="bg-zinc-900 p-8 rounded-2xl border border-yellow-500/20 space-y-5">
+          <h3 class="font-display text-3xl text-white">GET IN <span class="text-yellow-400">TOUCH</span></h3>
+          <div class="flex items-start gap-4">
+            <div class="w-10 h-10 rounded-full bg-red-600/20 text-red-500 flex items-center justify-center shrink-0"><i class="fas fa-map-marker-alt"></i></div>
+            <div>
+              <h4 class="font-bold text-yellow-400">Address</h4>
+              <p class="text-sm text-gray-300">Lahore Road, Near Fossil Fuel Pump, Khanqah Dogran</p>
+            </div>
+          </div>
+          <div class="flex items-start gap-4">
+            <div class="w-10 h-10 rounded-full bg-red-600/20 text-red-500 flex items-center justify-center shrink-0"><i class="fas fa-phone-alt"></i></div>
+            <div>
+              <h4 class="font-bold text-yellow-400">Order & Delivery Numbers</h4>
+              <p class="text-sm text-gray-300">0315-9600777 | 0328-6850000</p>
+            </div>
+          </div>
+          <div class="flex items-start gap-4">
+            <div class="w-10 h-10 rounded-full bg-red-600/20 text-red-500 flex items-center justify-center shrink-0"><i class="fab fa-whatsapp"></i></div>
+            <div>
+              <h4 class="font-bold text-yellow-400">For Complaints</h4>
+              <p class="text-sm text-gray-300">0323-3333745</p>
+            </div>
+          </div>
+          <div class="flex items-start gap-4">
+            <div class="w-10 h-10 rounded-full bg-red-600/20 text-red-500 flex items-center justify-center shrink-0"><i class="fas fa-clock"></i></div>
+            <div>
+              <h4 class="font-bold text-yellow-400">Opening Hours</h4>
+              <p class="text-sm text-gray-300">11:00 AM to 12:00 AM (7 Days Open)</p>
+            </div>
+          </div>
+        </div>
+
+        <!-- JazzCash Direct Pay Box -->
+        <div class="bg-gradient-to-br from-red-900/50 to-zinc-900 p-8 rounded-2xl border-2 border-red-500 flex flex-col justify-between">
+          <div>
+            <div class="flex items-center justify-between mb-4">
+              <h3 class="font-display text-3xl text-yellow-400">JAZZCASH <span class="text-white">ONLINE PAY</span></h3>
+              <span class="bg-red-600 text-white text-xs font-bold px-3 py-1 rounded">Instant Pay</span>
+            </div>
+            <p class="text-sm text-gray-300 mb-4">
+              Apne Cart mein items add karein ya direct JazzCash account par payment bhej kar screenshot WhatsApp karein:
+            </p>
+            <div class="bg-black/70 p-4 rounded-xl border border-yellow-400/40 mb-5">
+              <p class="text-xs text-gray-400">DF Official JazzCash Account:</p>
+              <p class="text-2xl font-bold text-yellow-400 tracking-wider">0315-9600777</p>
+              <p class="text-xs text-gray-300 mt-1">Title: Decent Fast Food Khanqah Dogran</p>
+            </div>
+          </div>
+          <button onclick="toggleCart()" class="w-full bg-yellow-400 hover:bg-yellow-500 text-black font-bold py-3.5 rounded-xl shadow-lg transition">
+            <i class="fas fa-wallet mr-2"></i> Open Cart & Pay via JazzCash
+          </button>
+        </div>
+      </div>
+
+      <!-- EXACT LOCATION MAP (Pinned via Coordinates 31.821928, 73.631218) -->
+      <div class="bg-zinc-900 p-5 rounded-3xl border border-yellow-500/30 shadow-xl">
+        <div class="flex flex-wrap justify-between items-center gap-3 mb-4">
+          <div>
+            <h3 class="font-display text-3xl text-yellow-400"><i class="fas fa-map-marked-alt text-red-500 mr-2"></i> DECENT FOODS LIVE MAP</h3>
+            <p class="text-xs text-gray-400">Lahore Road, Near Fossil Fuel Pump, Khanqah Dogran (31.821928, 73.631218)</p>
+          </div>
+          <div class="flex flex-wrap gap-2">
+            <a href="https://www.bing.com/maps/search?name=Decent+foods+khanqah+dogran&mepi=139%7E%7EEmbedded%7ELargeMapLink&FORM=MPSRPL&style=r&ss=id.ypid%3AYN6ED125FB9DC07745&q=Decent+foods+khanqah+dogran&ppois=31.821928024291992_73.63121795654297_Decent+foods+khanqah+dogran&cp=31.821928%7E73.631218&lvl=15" target="_blank"
+              class="bg-yellow-400 hover:bg-yellow-500 text-black text-xs font-bold px-4 py-2.5 rounded-full transition">
+              <i class="fas fa-map-pin mr-1"></i> Open in Bing Maps
+            </a>
+            <a href="https://www.google.com/maps/search/?api=1&query=31.821928,73.631218" target="_blank"
+              class="bg-red-600 hover:bg-red-700 text-white text-xs font-bold px-4 py-2.5 rounded-full transition">
+              <i class="fas fa-directions mr-1"></i> Open in Google Maps
+            </a>
+          </div>
+        </div>
+        <div class="w-full h-80 md:h-96 rounded-2xl overflow-hidden border border-zinc-700">
+          <iframe
+            class="w-full h-full border-0"
+            loading="lazy"
+            allowfullscreen
+            referrerpolicy="no-referrer-when-downgrade"
+            src="https://maps.google.com/maps?q=31.821928,73.631218&hl=en&z=16&output=embed">
+          </iframe>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- ==================== SHOPPING CART & JAZZCASH CHECKOUT MODAL ==================== -->
+  <div id="cart-modal" class="fixed inset-0 z-50 hidden bg-black/80 backdrop-blur-sm flex justify-end">
+    <div class="w-full max-w-md bg-zinc-950 h-full flex flex-col border-l border-yellow-500/30 shadow-2xl">
+      <div class="p-5 border-b border-zinc-800 flex justify-between items-center bg-red-700">
+        <h3 class="font-display text-2xl text-white"><i class="fas fa-shopping-bag text-yellow-300 mr-2"></i> YOUR ORDER CART</h3>
+        <button onclick="toggleCart()" class="text-white hover:text-yellow-300 text-xl"><i class="fas fa-times"></i></button>
+      </div>
+
+      <div id="cart-items" class="flex-grow overflow-y-auto p-5 space-y-3">
+        <p class="text-gray-400 text-center py-10">Aap ka cart khali hai.</p>
+      </div>
+
+      <div class="p-5 border-t border-zinc-800 bg-zinc-900 space-y-4">
+        <div class="flex justify-between text-lg font-bold">
+          <span>Total Amount:</span>
+          <span id="cart-total" class="text-yellow-400">Rs. 0/-</span>
+        </div>
+
+        <div class="space-y-2">
+          <input id="cust-name" type="text" placeholder="Customer Name" class="w-full bg-black border border-zinc-700 rounded-lg px-3 py-2 text-sm text-white">
+          <input id="cust-phone" type="tel" placeholder="Mobile / JazzCash Number (03XX-XXXXXXX)" class="w-full bg-black border border-zinc-700 rounded-lg px-3 py-2 text-sm text-white">
+          <input id="cust-address" type="text" placeholder="Delivery Address (Khanqah Dogran)" class="w-full bg-black border border-zinc-700 rounded-lg px-3 py-2 text-sm text-white">
+          <select id="payment-method" class="w-full bg-black border border-yellow-500/50 rounded-lg px-3 py-2 text-sm text-yellow-400 font-semibold">
+            <option value="JazzCash">📱 Pay Online via JazzCash (0315-9600777)</option>
+            <option value="COD">💵 Cash on Delivery (COD)</option>
+          </select>
+        </div>
+
+        <button onclick="placeOrder()" class="w-full bg-gradient-to-r from-red-600 to-yellow-500 hover:opacity-90 text-white font-bold py-3 rounded-xl shadow-lg transition">
+          Confirm Order & Pay <i class="fas fa-check-circle ml-1"></i>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- FOOTER -->
+  <footer class="bg-zinc-950 border-t border-red-600/30 py-8 mt-12 text-center text-sm text-gray-400">
+    <div class="max-w-7xl mx-auto px-4">
+      <h2 class="font-display text-3xl text-yellow-400">DF - DECENT <span class="text-red-500">FAST FOOD</span></h2>
+      <p class="mt-1">Lahore Road, Near Fossil Fuel Pump, Khanqah Dogran • 11:00 AM - 12:00 AM</p>
+      <p class="mt-2 text-xs text-gray-500">© 2025 Decent Fast Food. All Rights Reserved.</p>
+    </div>
+  </footer>
+
+  <!-- JAVASCRIPT MENU DATA & LOGIC -->
+  <script>
+    const menuData = {
+      deals: [
+        {
+          category: "MEGA PARTY & KIDS DEALS",
+          items: [
+            { name: "Birthday Deal (3 XL Pizza, 12 Wings, 2 Large Pasta, Family Fries, 2x 1.5L Drink)", img: "https://images.unsplash.com/photo-1513104890138-7c749659a591?w=500", sizes: { "Mega Deal": 11000 } },
+            { name: "Kids Meal (1 Patty Burger, Small Fries, 4 Nuggets, 1 Juice)", img: "https://images.unsplash.com/photo-1568901346375-23c9450c58cd?w=500", sizes: { "Kids Box": 750 } }
+          ]
+        },
+        {
+          category: "DECENT COMBO DEALS (#1 TO #8)",
+          items: [
+            { name: "Deal #1 (1 Large Pizza, 1 Special Pasta, 1.5L Drink)", img: "https://images.unsplash.com/photo-1534308983496-4fabb1a015ee?w=500", sizes: { Combo: 2700 } },
+            { name: "Deal #2 (1 Crisper Burger, Regular Fries, 345ml Drink)", img: "https://images.unsplash.com/photo-1550547660-d9450f859349?w=500", sizes: { Combo: 740 } },
+            { name: "Deal #3 (2 Crisper Burger, Regular Fries, Drink)", img: "https://images.unsplash.com/photo-1594212699903-ec8a3eca50f5?w=500", sizes: { Combo: 1100 } },
+            { name: "Deal #4 (4 Zinger Burger, 1.5 Litre Drink)", img: "https://images.unsplash.com/photo-1565299624946-b28f40a0ae38?w=500", sizes: { Combo: 2200 } },
+            { name: "Deal #5 (1 Spin Roll, 6 Wings, 6 Nuggets, 1L Drink)", img: "https://images.unsplash.com/photo-1626082927389-6cd097cdc6ec?w=500", sizes: { Combo: 1850 } },
+            { name: "Deal #6 (2 Large Pizza, 6 Pcs Little Cut, 1.5L Drink)", img: "https://images.unsplash.com/photo-1513104890138-7c749659a591?w=500", sizes: { Combo: 3850 } },
+            { name: "Deal #7 (Family Burger & Crispy Wings Mega Combo)", img: "https://images.unsplash.com/photo-1571091718767-18b5b1457add?w=500", sizes: { Combo: 5150 } },
+            { name: "Deal #8 (1 Large Pizza, Spin Roll, 10 Crispy Wings, Pasta, 1.5L Drink)", img: "https://images.unsplash.com/photo-1604382354936-07c5d9983bd3?w=500", sizes: { Combo: 5520 } }
+          ]
+        }
+      ],
+      pizza: [
+        {
+          category: "DECENT NEW PIZZA ARRIVAL",
+          items: [
+            { name: "Malai Boti Pizza", img: "https://images.unsplash.com/photo-1565299624946-b28f40a0ae38?w=500", sizes: { M: 1620, L: 1920, XL: 3000 } },
+            { name: "Behari Kabab Pizza", img: "https://images.unsplash.com/photo-1628840042765-356cda07504e?w=500", sizes: { M: 1620, L: 1920, XL: 3000 } },
+            { name: "Decent Zinger Pizza", img: "https://images.unsplash.com/photo-1513104890138-7c749659a591?w=500", sizes: { M: 1620, L: 1920, XL: 3000 } },
+            { name: "Square Pizza", img: "https://images.unsplash.com/photo-1574071318508-1cdbab80d002?w=500", sizes: { XL: 2600, XXL: 4000 } }
+          ]
+        },
+        {
+          category: "SPECIAL PIZZA & CLASSIC PIZZA",
+          items: [
+            { name: "Click On Pizza", img: "https://images.unsplash.com/photo-1594007654729-407eedc4be65?w=500", sizes: { S: 780, M: 1460, L: 1780, XL: 2900 } },
+            { name: "Hot & Spicy Pizza", img: "https://images.unsplash.com/photo-1604382354936-07c5d9983bd3?w=500", sizes: { S: 780, M: 1460, L: 1780, XL: 2900 } },
+            { name: "Bone Fire Pizza", img: "https://images.unsplash.com/photo-1588315029754-2dd089d39a1a?w=500", sizes: { S: 780, M: 1460, L: 1780, XL: 2900 } },
+            { name: "Decent Special Pizza", img: "https://images.unsplash.com/photo-1571407970349-bc81e7e96d47?w=500", sizes: { S: 780, M: 1460, L: 1780, XL: 2900 } },
+            { name: "Chicken Tikka", img: "https://images.unsplash.com/photo-1565299624946-b28f40a0ae38?w=500", sizes: { S: 750, M: 1460, L: 1780, XL: 2900 } },
+            { name: "Chicken Fajita", img: "https://images.unsplash.com/photo-1534308983496-4fabb1a015ee?w=500", sizes: { S: 750, M: 1460, L: 1780, XL: 2900 } },
+            { name: "Chicken Supreme", img: "https://images.unsplash.com/photo-1595854341625-f33ee10dbf94?w=500", sizes: { S: 750, M: 1460, L: 1780, XL: 2900 } },
+            { name: "Vegetable Lover", img: "https://images.unsplash.com/photo-1511689660979-10d2b1aada49?w=500", sizes: { S: 750, M: 1460, L: 1780, XL: 2900 } }
+          ]
+        },
+        {
+          category: "STUFFER & CROWN CRUST PIZZA",
+          items: [
+            { name: "Crown Crust Pizza", img: "https://images.unsplash.com/photo-1513104890138-7c749659a591?w=500", sizes: { M: 1780, L: 2300 } },
+            { name: "Malai Boti Kabab Stuffer", img: "https://images.unsplash.com/photo-1628840042765-356cda07504e?w=500", sizes: { M: 1780, L: 2300, XL: 3900 } },
+            { name: "Kabab Stuffer Pizza", img: "https://images.unsplash.com/photo-1604382354936-07c5d9983bd3?w=500", sizes: { M: 1780, L: 2390, XL: 3900 } },
+            { name: "Chicken Stuffer Pizza", img: "https://images.unsplash.com/photo-1574071318508-1cdbab80d002?w=500", sizes: { M: 1730, L: 2140, XL: 3900 } },
+            { name: "Cheese Stuffer Pizza", img: "https://images.unsplash.com/photo-1548369937-47519962c11a?w=500", sizes: { M: 1730, L: 2300, XL: 3900 } },
+            { name: "Chicken Cheese Sticks (4 Pcs)", img: "https://images.unsplash.com/photo-1576458088443-04a19bb13da6?w=500", sizes: { Regular: 840 } }
+          ]
+        }
+      ],
+      burgers: [
+        {
+          category: "CLASSIC BURGERS",
+          items: [
+            { name: "Patty Burger", img: "https://images.unsplash.com/photo-1568901346375-23c9450c58cd?w=500", sizes: { Single: 350 } },
+            { name: "Tikka Burger", img: "https://images.unsplash.com/photo-1550547660-d9450f859349?w=500", sizes: { Single: 400 } },
+            { name: "Crisper Burger", img: "https://images.unsplash.com/photo-1610440042657-612c34d95e9f?w=500", sizes: { Single: 420 } },
+            { name: "Jalapeno Burger", img: "https://images.unsplash.com/photo-1594212699903-ec8a3eca50f5?w=500", sizes: { Single: 420 } },
+            { name: "Zinger Burger", img: "https://images.unsplash.com/photo-1626082927389-6cd097cdc6ec?w=500", sizes: { Single: 520 } },
+            { name: "Fish Burger", img: "https://images.unsplash.com/photo-1521305916504-4a1121188589?w=500", sizes: { Single: 550 } },
+            { name: "Decent Tower Burger", img: "https://images.unsplash.com/photo-1553979459-d2229ba7433b?w=500", sizes: { Single: 780 } }
+          ]
+        },
+        {
+          category: "SPECIAL BURGERS",
+          items: [
+            { name: "Molten Lava Burger", img: "https://images.unsplash.com/photo-1586190848861-99aa4a171e90?w=500", sizes: { Special: 850 } },
+            { name: "Thunder Burger", img: "https://images.unsplash.com/photo-1571091718767-18b5b1457add?w=500", sizes: { Special: 750 } },
+            { name: "Zinger Stacker", img: "https://images.unsplash.com/photo-1561758033-d89a9ad46330?w=500", sizes: { Special: 850 } },
+            { name: "Decent Special Beef Burger", img: "https://images.unsplash.com/photo-1550547660-d9450f859349?w=500", sizes: { Special: 750 } }
+          ]
+        }
+      ],
+      shawarma: [
+        {
+          category: "SHAWARMA",
+          items: [
+            { name: "Chicken Shawarma", img: "https://images.unsplash.com/photo-1529006557810-274b9b2fc783?w=500", sizes: { Regular: 280 } },
+            { name: "Zinger Shawarma", img: "https://images.unsplash.com/photo-1633321702518-7feccafb94d5?w=500", sizes: { Regular: 380 } },
+            { name: "Malai Boti Shawarma", img: "https://images.unsplash.com/photo-1561651823-34feb02250e4?w=500", sizes: { Regular: 340 } },
+            { name: "Hot & Spicy Shawarma", img: "https://images.unsplash.com/photo-1529006557810-274b9b2fc783?w=500", sizes: { Regular: 320 } },
+            { name: "Kabab Shawarma", img: "https://images.unsplash.com/photo-1633321702518-7feccafb94d5?w=500", sizes: { Regular: 320 } }
+          ]
+        },
+        {
+          category: "ROLLS & PARATHA ROLLS",
+          items: [
+            { name: "Spin Roll (4 Pcs)", img: "https://images.unsplash.com/photo-1626700051175-6818013e1d4f?w=500", sizes: { "4 Pcs": 680 } },
+            { name: "Full Creamy Roll (4 Pcs)", img: "https://images.unsplash.com/photo-1626700051175-6818013e1d4f?w=500", sizes: { "4 Pcs": 680 } },
+            { name: "Decent Special Roll (4 Pcs)", img: "https://images.unsplash.com/photo-1626700051175-6818013e1d4f?w=500", sizes: { "4 Pcs": 710 } },
+            { name: "Chicken Paratha Roll", img: "https://images.unsplash.com/photo-1565557623262-b51c2513a641?w=500", sizes: { Single: 350 } },
+            { name: "Zinger Paratha Roll", img: "https://images.unsplash.com/photo-1565557623262-b51c2513a641?w=500", sizes: { Single: 380 } },
+            { name: "Malai Boti Paratha Roll", img: "https://images.unsplash.com/photo-1565557623262-b51c2513a641?w=500", sizes: { Single: 380 } }
+          ]
+        },
+        {
+          category: "WRAPS & SANDWICHES",
+          items: [
+            { name: "Crunchy Wrap", img: "https://images.unsplash.com/photo-1626700051175-6818013e1d4f?w=500", sizes: { Regular: 600 } },
+            { name: "Arabic Wrap / Mexican Wrap", img: "https://images.unsplash.com/photo-1626700051175-6818013e1d4f?w=500", sizes: { Regular: 650 } },
+            { name: "Chicken Sandwich", img: "https://images.unsplash.com/photo-1528735602780-2552fd46c7af?w=500", sizes: { Regular: 470 } },
+            { name: "Club Sandwich", img: "https://images.unsplash.com/photo-1528735602780-2552fd46c7af?w=500", sizes: { Regular: 520 } },
+            { name: "Decent Special Sandwich", img: "https://images.unsplash.com/photo-1554433607-66b5efe9d304?w=500", sizes: { Regular: 570 } }
+          ]
+        }
+      ],
+      delicious: [
+        {
+          category: "PASTA",
+          items: [
+            { name: "Crunchy Pasta", img: "https://images.unsplash.com/photo-1621996346565-e3dbc646d9a9?w=500", sizes: { Medium: 550, Large: 780 } },
+            { name: "Hot & Spicy Pasta", img: "https://images.unsplash.com/photo-1563379926898-05f4575a45d8?w=500", sizes: { Large: 850 } },
+            { name: "Full Creamy Pasta", img: "https://images.unsplash.com/photo-1612874742237-6526221588e3?w=500", sizes: { Large: 870 } },
+            { name: "Decent Special Pasta", img: "https://images.unsplash.com/photo-1551183053-bf91a1d81141?w=500", sizes: { Medium: 680, Large: 1050 } }
+          ]
+        },
+        {
+          category: "FRIED CHICKEN, WINGS, FRIES & ICE CREAM",
+          items: [
+            { name: "Fried Chicken Pieces", img: "https://images.unsplash.com/photo-1626082927389-6cd097cdc6ec?w=500", sizes: { "1 Pc": 260, "3 Pcs": 650, "9 Pcs": 1900 } },
+            { name: "Crispy / Grilled Wings", img: "https://images.unsplash.com/photo-1527477396000-e27163b481c2?w=500", sizes: { "6 Pcs": 550, "12 Pcs": 1050 } },
+            { name: "Little Cut", img: "https://images.unsplash.com/photo-1562967914-608f82629710?w=500", sizes: { "6 Pcs": 420, "12 Pcs": 800 } },
+            { name: "Loaded Fries", img: "https://images.unsplash.com/photo-1585109649139-366815a0d713?w=500", sizes: { Regular: 800 } },
+            { name: "French Fries", img: "https://images.unsplash.com/photo-1573080496219-bb080dd4f877?w=500", sizes: { Regular: 320, Family: 550 } },
+            { name: "Nuggets", img: "https://images.unsplash.com/photo-1562967914-608f82629710?w=500", sizes: { "6 Pcs": 470, "12 Pcs": 700 } },
+            { name: "Ice Cream", img: "https://images.unsplash.com/photo-1563805042-7684c019e1cb?w=500", sizes: { "2 Scoop": 220, "3 Scoop": 280 } },
+            { name: "Tea & Coffee", img: "https://images.unsplash.com/photo-1509042239860-f550ce710b93?w=500", sizes: { Tea: 200, Coffee: 250 } }
+          ]
+        }
+      ]
+    };
+
+    function renderMenu(sectionKey, containerId) {
+      const container = document.getElementById(containerId);
+      container.innerHTML = "";
+      menuData[sectionKey].forEach(group => {
+        const groupDiv = document.createElement("div");
+        groupDiv.innerHTML = `<h3 class="font-display text-3xl text-yellow-400 border-l-4 border-red-600 pl-3 mb-6">${group.category}</h3>`;
+        const grid = document.createElement("div");
+        grid.className = "grid sm:grid-cols-2 lg:grid-cols-4 gap-6";
+
+        group.items.forEach((item, idx) => {
+          const sizeKeys = Object.keys(item.sizes);
+          const firstSize = sizeKeys[0];
+          const cardId = `${sectionKey}-${group.category.replace(/\W/g,'')}-${idx}`;
+
+          const sizeButtons = sizeKeys.map((sz, i) =>
+            `<button onclick="selectSize('${cardId}', '${sz}', ${item.sizes[sz]}, this)"
+              class="size-btn px-2.5 py-1 text-xs rounded font-bold border ${i === 0 ? 'bg-yellow-400 text-black border-yellow-400' : 'bg-black text-gray-300 border-zinc-700 hover:border-yellow-400'}">
+              ${sz}
+            </button>`
+          ).join("");
+
+          const card = document.createElement("div");
+          card.className = "food-card bg-zinc-900 rounded-2xl overflow-hidden flex flex-col justify-between";
+          card.innerHTML = `
+            <div>
+              <div class="h-44 overflow-hidden relative">
+                <img src="${item.img}" alt="${item.name}" class="w-full h-full object-cover" onerror="this.src='https://images.unsplash.com/photo-1513104890138-7c749659a591?w=500'">
+                <span class="absolute top-3 right-3 bg-red-600 text-white text-xs font-bold px-2.5 py-1 rounded-full shadow">Fresh</span>
+              </div>
+              <div class="p-4">
+                <h4 class="font-bold text-base text-white leading-snug">${item.name}</h4>
+                <div class="flex flex-wrap gap-1.5 mt-3" id="sizes-${cardId}">${sizeButtons}</div>
+              </div>
+            </div>
+            <div class="px-4 pb-4 pt-2 flex justify-between items-center border-t border-zinc-800/80">
+              <span id="price-${cardId}" class="text-xl font-bold text-yellow-400">Rs. ${item.sizes[firstSize]}/-</span>
+              <button onclick="addToCart('${item.name}', '${cardId}')" data-size="${firstSize}" data-price="${item.sizes[firstSize]}" id="add-${cardId}"
+                class="bg-red-600 hover:bg-red-700 text-white text-xs font-bold px-4 py-2 rounded-full transition shadow">
+                <i class="fas fa-plus mr-1"></i> Add
+              </button>
+            </div>
+          `;
+          grid.appendChild(card);
+        });
+
+        groupDiv.appendChild(grid);
+        container.appendChild(groupDiv);
+      });
+    }
+
+    renderMenu("deals", "deals-container");
+    renderMenu("pizza", "pizza-container");
+    renderMenu("burgers", "burgers-container");
+    renderMenu("shawarma", "shawarma-container");
+    renderMenu("delicious", "delicious-container");
+
+    function selectSize(cardId, size, price, btn) {
+      const parent = document.getElementById(`sizes-${cardId}`);
+      parent.querySelectorAll(".size-btn").forEach(b => {
+        b.className = "size-btn px-2.5 py-1 text-xs rounded font-bold border bg-black text-gray-300 border-zinc-700 hover:border-yellow-400";
+      });
+      btn.className = "size-btn px-2.5 py-1 text-xs rounded font-bold border bg-yellow-400 text-black border-yellow-400";
+      document.getElementById(`price-${cardId}`).innerText = `Rs. ${price}/-`;
+      const addBtn = document.getElementById(`add-${cardId}`);
+      addBtn.setAttribute("data-size", size);
+      addBtn.setAttribute("data-price", price);
+    }
+
+    function showPage(pageId) {
+      document.querySelectorAll(".page-section").forEach(sec => sec.classList.remove("active"));
+      document.getElementById(`page-${pageId}`).classList.add("active");
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+
+    function toggleMobileMenu() {
+      document.getElementById("mobile-menu").classList.toggle("hidden");
+    }
+
+    let cart = [];
+
+    function quickAddDeal(name, size, price) {
+      const existing = cart.find(i => i.name === name && i.size === size);
+      if (existing) existing.qty += 1;
+      else cart.push({ name, size, price, qty: 1 });
+      updateCartUI();
+      toggleCart();
+    }
+
+    function addToCart(name, cardId) {
+      const btn = document.getElementById(`add-${cardId}`);
+      const size = btn.getAttribute("data-size");
+      const price = parseInt(btn.getAttribute("data-price"));
+      const existing = cart.find(i => i.name === name && i.size === size);
+      if (existing) existing.qty += 1;
+      else cart.push({ name, size, price, qty: 1 });
+      updateCartUI();
+      btn.innerHTML = `<i class="fas fa-check"></i> Added`;
+      setTimeout(() => btn.innerHTML = `<i class="fas fa-plus mr-1"></i> Add`, 900);
+    }
+
+    function updateCartUI() {
+      const container = document.getElementById("cart-items");
+      const countEl = document.getElementById("cart-count");
+      const totalEl = document.getElementById("cart-total");
+
+      let totalQty = 0;
+      let totalAmt = 0;
+
+      if (cart.length === 0) {
+        container.innerHTML = `<p class="text-gray-400 text-center py-10">Aap ka cart khali hai.</p>`;
+      } else {
+        container.innerHTML = cart.map((item, idx) => {
+          totalQty += item.qty;
+          totalAmt += item.price * item.qty;
+          return `
+            <div class="bg-zinc-900 p-3 rounded-xl border border-zinc-800 flex justify-between items-center">
+              <div>
+                <h4 class="font-bold text-sm text-white">${item.name}</h4>
+                <p class="text-xs text-yellow-400">${item.size} • Rs. ${item.price}/-</p>
+              </div>
+              <div class="flex items-center gap-2">
+                <button onclick="changeQty(${idx}, -1)" class="w-6 h-6 rounded bg-zinc-800 text-white">-</button>
+                <span class="text-sm font-bold">${item.qty}</span>
+                <button onclick="changeQty(${idx}, 1)" class="w-6 h-6 rounded bg-red-600 text-white">+</button>
+              </div>
+            </div>
+          `;
+        }).join("");
+      }
+      countEl.innerText = totalQty;
+      totalEl.innerText = `Rs. ${totalAmt}/-`;
+    }
+
+    function changeQty(idx, delta) {
+      cart[idx].qty += delta;
+      if (cart[idx].qty <= 0) cart.splice(idx, 1);
+      updateCartUI();
+    }
+
+    function toggleCart() {
+      document.getElementById("cart-modal").classList.toggle("hidden");
+    }
+
+    function placeOrder() {
+      if (cart.length === 0) return alert("Pehle menu se koi item add karein!");
+      const name = document.getElementById("cust-name").value.trim();
+      const phone = document.getElementById("cust-phone").value.trim();
+      const address = document.getElementById("cust-address").value.trim();
+      const method = document.getElementById("payment-method").value;
+
+      if (!name || !phone || !address) {
+        return alert("Meherbani karke Name, Phone Number aur Address darj karein.");
+      }
+
+      let total = cart.reduce((sum, i) => sum + i.price * i.qty, 0);
+      let itemsList = cart.map(i => `• ${i.name} (${i.size}) x${i.qty} = Rs.${i.price * i.qty}`).join("%0A");
+
+      if (method === "JazzCash") {
+        alert(`JazzCash Payment Selected!\n\nTotal: Rs. ${total}/-\nHamare JazzCash Account (0315-9600777) par payment bhejein. Ab aap ka order WhatsApp par confirm hone ja raha hai.`);
+      }
+
+      const waMsg = `*NEW ORDER - DF FAST FOOD (Khanqah Dogran)*%0A*Name:* ${name}%0A*Phone:* ${phone}%0A*Address:* ${address}%0A*Payment:* ${method}%0A%0A*Items:*%0A${itemsList}%0A%0A*TOTAL:* Rs. ${total}/-`;
+      window.open(`https://wa.me/923159600777?text=${waMsg}`, "_blank");
+      cart = [];
+      updateCartUI();
+      toggleCart();
+    }
+
+    function submitFeedback(e) {
+      e.preventDefault();
+      const name = document.getElementById("fb-name").value;
+      const rating = "⭐".repeat(parseInt(document.getElementById("fb-rating").value));
+      const msg = document.getElementById("fb-msg").value;
+
+      const list = document.getElementById("feedback-list");
+      const card = document.createElement("div");
+      card.className = "bg-zinc-900 p-5 rounded-2xl border border-yellow-400/50";
+      card.innerHTML = `
+        <div class="flex justify-between items-center mb-2">
+          <h4 class="font-bold text-yellow-400">${name}</h4>
+          <span class="text-xs">${rating}</span>
+        </div>
+        <p class="text-sm text-gray-300">"${msg}"</p>
+      `;
+      list.prepend(card);
+      e.target.reset();
+      alert("Shukriya! Aap ka feedback add ho gaya hai.");
+    }
+  </script>
+</body>
+</html>
